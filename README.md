@@ -12,6 +12,18 @@ Once scraped, reviews are indexed into a local vector database (ChromaDB) and an
 - 📊 **Interactive Dashboard**: Clean Gradio web UI to trigger scrapes and view interactive HTML reports.
 - 📄 **PDF Export**: Generates and downloads a structured PDF report of the analysis for offline sharing.
 
+## How the analysis works (RAG)
+
+Rather than sending every review to the LLM, the analyzer works retrieval-first:
+
+1. Each scraped review is embedded with `sentence-transformers` and stored in ChromaDB, tagged with its company.
+2. For each category (technical issues, UI/UX, support, and positives), it runs a semantic search to pull only the most relevant reviews.
+3. Only those reviews go to the LLM, which keeps prompts small and the analysis grounded in real quotes. If no LLM is configured, a keyword-based fallback still produces a report.
+
+The `HumanBrowser` wrapper around Playwright rotates user agents and scrolls and clicks like a person to reduce blocking. The FastAPI app mounts a Gradio dashboard and builds HTML and PDF (FPDF) reports.
+
+**Stack:** Python 3.12 · Playwright · sentence-transformers · ChromaDB · Ollama / OpenAI / Anthropic · FastAPI · Gradio · FPDF · uv
+
 ## Requirements
 
 - Python 3.12+
